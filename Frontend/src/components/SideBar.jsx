@@ -59,7 +59,6 @@ function SideBar() {
                   : "flex size-full"
               }
             >
-              {/* <img src={Chemise} alt="LogoChemise" className="size-[25px] mr-5" /> */}
               <IoLibraryOutline className="size-[25px] mx-5" />
               <p>Chemises</p>
             </NavLink>
@@ -73,7 +72,7 @@ function SideBar() {
                   : "flex size-full"
               }
             >
-              {/* <img src={Doc} alt="LogoChemise" className="size-[25px] mr-5" /> */}
+              
               <VscFileSubmodule className="size-[25px] mx-5" />
               <p>Documents</p>
             </NavLink>

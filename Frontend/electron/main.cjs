@@ -3,16 +3,14 @@ const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const bcryptjs = require("bcryptjs");
-const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const multer = require("multer");
 const archiver = require("archiver");
-const { pipeline } = require("@xenova/transformers");
 const fs = require("fs");
 
 const isDev = process.env.NODE_ENV === "development";
 
-// Import your database
+// Import The database
 const db = require("./backend-modules/db.js");
 
 let mainWindow;
@@ -1691,586 +1689,554 @@ function startIntegratedServer() {
       });
 
       // ============ SMART SEARCH ROUTES START ============
-      //        let embedder = null;
-
-      // // Load model once
-      // (async () => {
-      //   console.log("Loading embedding model...");
-      //   embedder = await pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2");
-      //   console.log("Model loaded ");
-      // })();
-
-      // async function getEmbedding(text) {
-      //   const output = await embedder(text, { pooling: "mean", normalize: true });
-      //   return output.data;
-      // }
-
-      // function cosineSimilarity(a, b) {
-      //   const dot = a.reduce((sum, val, i) => sum + val * b[i], 0);
-      //   const magA = Math.sqrt(a.reduce((sum, val) => sum + val * val, 0));
-      //   const magB = Math.sqrt(b.reduce((sum, val) => sum + val * val, 0));
-      //   return dot / (magA * magB);
-      // }
-
-      // expressApp.post("/", async (req, res) => {
-      //   const { query } = req.body;
-      //   if (!query) return res.status(400).json({ error: "Query is required" });
-
-      //   try {
-      //     const queryEmbedding = await getEmbedding(query);
-
-      //     const rows = db.prepare("SELECT id, title, description FROM documents").all();
-      //     const results = [];
-
-      //     for (const row of rows) {
-      //       const docEmbedding = await getEmbedding(row.description);
-      //       const score = cosineSimilarity(queryEmbedding, docEmbedding);
-      //       results.push({ ...row, score });
-      //     }
-
-      //     results.sort((a, b) => b.score - a.score);
-      //     res.json(results.slice(0, 5));
-      //   } catch (err) {
-      //     console.error("Error during search:", err);
-      //     res.status(500).json({ error: "Internal server error" });
-      //   }
-      // });
-      // Add this to your main.js file after the existing search route
-
-      //     // ============ SMART SEARCH IMPLEMENTATION ============
-
-      //     let embedder = null;
-      //     let modelLoading = false;
-      //     let modelReady = false;
-
-      //     // Load embedding model on startup
-      //     async function loadEmbeddingModel() {
-      //       if (modelReady || modelLoading) return;
-
-      //       modelLoading = true;
-      //       try {
-      //         console.log("Loading embedding model...");
-      //         const { pipeline } = require("@xenova/transformers");
-      //         embedder = await pipeline(
-      //           "feature-extraction",
-      //           "Xenova/all-MiniLM-L6-v2"
-      //         );
-      //         modelReady = true;
-      //         modelLoading = false;
-      //         console.log("Embedding model loaded successfully");
-      //       } catch (error) {
-      //         console.error("Error loading embedding model:", error);
-      //         modelLoading = false;
-      //         throw error;
-      //       }
-      //     }
-
-      //     // Get text embedding
-      //     async function getEmbedding(text) {
-      //       if (!modelReady) {
-      //         await loadEmbeddingModel();
-      //       }
-      //       const output = await embedder(text, {
-      //         pooling: "mean",
-      //         normalize: true,
-      //       });
-      //       return Array.from(output.data);
-      //     }
-
-      //     // Calculate cosine similarity
-      //     function cosineSimilarity(a, b) {
-      //       if (a.length !== b.length) return 0;
-      //       const dot = a.reduce((sum, val, i) => sum + val * b[i], 0);
-      //       const magA = Math.sqrt(a.reduce((sum, val) => sum + val * val, 0));
-      //       const magB = Math.sqrt(b.reduce((sum, val) => sum + val * val, 0));
-      //       return dot / (magA * magB);
-      //     }
-
-      //     // Parse natural language queries
-      //     function parseQuery(query) {
-      //       const lowercaseQuery = query.toLowerCase();
-      //       const result = {
-      //         searchText: query,
-      //         dateFilter: null,
-      //         fileTypeFilter: null,
-      //       };
-
-      //       // Extract date ranges
-      //       const monthPatterns = [
-      //         { pattern: /(\d+)\s*months?/i, multiplier: 1 },
-      //         { pattern: /(\d+)\s*years?/i, multiplier: 12 },
-      //       ];
-
-      //       for (const { pattern, multiplier } of monthPatterns) {
-      //         const match = lowercaseQuery.match(pattern);
-      //         if (match) {
-      //           const value = parseInt(match[1]);
-      //           const monthsAgo = value * multiplier;
-      //           const startDate = new Date();
-      //           startDate.setMonth(startDate.getMonth() - monthsAgo);
-      //           result.dateFilter = {
-      //             startDate: startDate.toISOString().split("T")[0],
-      //             endDate: new Date().toISOString().split("T")[0],
-      //           };
-      //           // Remove date part from search text
-      //           result.searchText = query.replace(pattern, "").trim();
-      //         }
-      //       }
-
-      //       // Extract specific dates
-      //       const dateMatch = lowercaseQuery.match(/(\d{4})-(\d{2})-(\d{2})/);
-      //       if (dateMatch) {
-      //         result.dateFilter = {
-      //           startDate: dateMatch[0],
-      //           endDate: dateMatch[0],
-      //         };
-      //         result.searchText = query.replace(dateMatch[0], "").trim();
-      //       }
-
-      //       // Extract year
-      //       const yearMatch = lowercaseQuery.match(/year\s+(\d{4})|(\d{4})/);
-      //       if (yearMatch) {
-      //         const year = yearMatch[1] || yearMatch[2];
-      //         result.dateFilter = {
-      //           startDate: `${year}-01-01`,
-      //           endDate: `${year}-12-31`,
-      //         };
-      //         result.searchText = query.replace(yearMatch[0], "").trim();
-      //       }
-
-      //       // Extract file types
-      //       const fileTypes = [
-      //         "pdf",
-      //         "doc",
-      //         "docx",
-      //         "xlsx",
-      //         "xls",
-      //         "txt",
-      //         "png",
-      //         "jpg",
-      //         "jpeg",
-      //         "ppt",
-      //         "pptx",
-      //       ];
-      //       for (const type of fileTypes) {
-      //         const regex = new RegExp(`\\b${type}\\b`, "i");
-      //         if (regex.test(lowercaseQuery)) {
-      //           result.fileTypeFilter = type;
-      //           result.searchText = result.searchText.replace(regex, "").trim();
-      //         }
-      //       }
-
-      //       // Clean up search text
-      //       result.searchText = result.searchText
-      //         .replace(/\s+/g, " ")
-      //         .replace(/^(in|from|with|for|about)\s+/i, "")
-      //         .trim();
-
-      //       return result;
-      //     }
-
-      //     // Smart Search Endpoint
-      //     expressApp.post(
-      //       "/api/smart-search",
-      //       authenticateToken,
-      //       async (req, res) => {
-      //         try {
-      //           const { query } = req.body;
-
-      //           if (!query || query.trim() === "") {
-      //             return res.status(400).json({ error: "Query is required" });
-      //           }
-
-      //           console.log("Smart search query:", query);
-
-      //           // Parse the query
-      //           const parsedQuery = parseQuery(query);
-      //           console.log("Parsed query:", parsedQuery);
-
-      //           // Get all documents with their metadata
-      //           let documentsQuery = `
-      //     SELECT
-      //       d.id_document,
-      //       d.document_name,
-      //       d.document_place,
-      //       d.dCreatedDate,
-      //       d.dDescription,
-      //       d.document_type,
-      //       d.chemise_id,
-      //       c.chemise_name,
-      //       b.bureau_name,
-      //       s.service_name
-      //     FROM documents d
-      //     JOIN chemises c ON d.chemise_id = c.id_chemise
-      //     JOIN bureaus b ON c.bureau_id = b.id_bureau
-      //     JOIN services s ON b.service_id = s.id_service
-      //     WHERE 1=1
-      //   `;
-
-      //           const params = [];
-
-      //           // Apply date filter
-      //           if (parsedQuery.dateFilter) {
-      //             documentsQuery += ` AND d.dCreatedDate BETWEEN ? AND ?`;
-      //             params.push(
-      //               parsedQuery.dateFilter.startDate,
-      //               parsedQuery.dateFilter.endDate
-      //             );
-      //           }
-
-      //           // Apply file type filter
-      //           if (parsedQuery.fileTypeFilter) {
-      //             documentsQuery += ` AND d.document_type = ?`;
-      //             params.push(parsedQuery.fileTypeFilter);
-      //           }
-
-      //           const documents = db.prepare(documentsQuery).all(...params);
-
-      //           if (documents.length === 0) {
-      //             return res.json([]);
-      //           }
-
-      //           // If search text is empty after parsing, return filtered results
-      //           if (!parsedQuery.searchText || parsedQuery.searchText.length < 2) {
-      //             return res.json(
-      //               documents.map((doc) => ({
-      //                 ...doc,
-      //                 score: 1.0,
-      //                 type: "document",
-      //               }))
-      //             );
-      //           }
-
-      //           // Get query embedding
-      //           const queryEmbedding = await getEmbedding(parsedQuery.searchText);
-
-      //           // Calculate similarity for each document
-      //           const results = [];
-      //           for (const doc of documents) {
-      //             // Combine all text fields for better matching
-      //             const docText = [
-      //               doc.document_name || "",
-      //               doc.document_place || "",
-      //               doc.dCreatedDate || "",
-      //               doc.dDescription || "",
-      //               doc.chemise_name || "",
-      //               doc.bureau_name || "",
-      //               doc.service_name || "",
-      //             ]
-      //               .join(" ")
-      //               .toLowerCase();
-
-      //             // Calculate embedding similarity
-      //             const docEmbedding = await getEmbedding(docText);
-      //             const semanticScore = cosineSimilarity(
-      //               queryEmbedding,
-      //               docEmbedding
-      //             );
-
-      //             // Calculate keyword match score (for backup)
-      //             const keywords = parsedQuery.searchText
-      //               .toLowerCase()
-      //               .split(/\s+/);
-      //             const keywordMatches = keywords.filter((kw) =>
-      //               docText.includes(kw)
-      //             ).length;
-      //             const keywordScore =
-      //               keywords.length > 0 ? keywordMatches / keywords.length : 0;
-
-      //             // Combine scores (weighted)
-      //             const finalScore = semanticScore * 0.7 + keywordScore * 0.3;
-      // //             let finalScore = semanticScore * 0.6 + keywordScore * 0.4;
-      // //             // Boost metadata exact matches
-      // // const q = parsedQuery.searchText.toLowerCase();
-      // // if (doc.document_place?.toLowerCase().includes(q)) finalScore += 0.25;
-      // // if (doc.document_name?.toLowerCase().includes(q)) finalScore += 0.2;
-      // // if (doc.bureau_name?.toLowerCase().includes(q)) finalScore += 0.15;
-      // // if (doc.chemise_name?.toLowerCase().includes(q)) finalScore += 0.1;
-
-      // // if (finalScore > 1) finalScore = 1;
-
-      // // // Normalize for nicer percentage
-      // // const normalizedScore = Math.max(0, Math.min((finalScore - 0.3) / 0.7, 1));
-
-      //             results.push({
-      //               ...doc,
-      //                score: finalScore,
-      //               // score: normalizedScore ,
-      //               type: "document",
-      //             });
-      //           }
-
-      //           // Sort by score and return top results
-      //           results.sort((a, b) => b.score - a.score);
-
-      //           // Filter results with score > 0.3 (threshold)
-      //           const filteredResults = results.filter((r) => r.score > 0.3);
-
-      //           console.log(
-      //             `Found ${filteredResults.length} results with score > 0.3`
-      //           );
-
-      //           res.json(filteredResults);
-      //         } catch (error) {
-      //           console.error("Error in smart search:", error);
-      //           res.status(500).json({
-      //             error: "Smart search failed",
-      //             details: error.message,
-      //           });
-      //         }
-      //       }
-      //     );
-
-      //     // Check if model is ready
-      //     expressApp.get(
-      //       "/api/smart-search/status",
-      //       authenticateToken,
-      //       (req, res) => {
-      //         res.json({
-      //           ready: modelReady,
-      //           loading: modelLoading,
-      //         });
-      //       }
-      //     );
-
-      //     // Initialize model on server start
-      //     loadEmbeddingModel().catch((err) => {
-      //       console.error("Failed to load model on startup:", err);
-      //     });
-
-      //     // ============ SMART SEARCH ROUTES END ============
-
-      // ============ IMPROVED SMART SEARCH IMPLEMENTATION ============
-
-      let embedder = null;
-      let modelLoading = false;
-      let modelReady = false;
-
-      // Improved text cleaning for French documents
-      function cleanText(text) {
-        if (!text) return "";
-        return text
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "") // Remove accents
-          .toLowerCase()
-          .replace(/[^\w\sàâäèéêëîïôöùûüÿç]/g, " ") // Keep French letters
-          .replace(/\s+/g, " ")
-          .trim();
-      }
-
-      // Load embedding model (keep your existing function)
-      async function loadEmbeddingModel() {
-        if (modelReady || modelLoading) return;
-        modelLoading = true;
-        try {
-          console.log("Loading embedding model...");
-          const { pipeline } = require("@xenova/transformers");
-          embedder = await pipeline(
-            "feature-extraction",
-            "Xenova/all-MiniLM-L6-v2"
-          );
-          modelReady = true;
-          modelLoading = false;
-          console.log("Embedding model loaded successfully");
-        } catch (error) {
-          console.error("Error loading embedding model:", error);
-          modelLoading = false;
-          throw error;
-        }
-      }
-
-      // Get text embedding
-      async function getEmbedding(text) {
-        if (!modelReady) {
-          await loadEmbeddingModel();
-        }
-        const output = await embedder(text, {
-          pooling: "mean",
-          normalize: true,
-        });
-        return Array.from(output.data);
-      }
-
-      // Calculate cosine similarity
-      function cosineSimilarity(a, b) {
-        if (a.length !== b.length) return 0;
-        const dot = a.reduce((sum, val, i) => sum + val * b[i], 0);
-        const magA = Math.sqrt(a.reduce((sum, val) => sum + val * val, 0));
-        const magB = Math.sqrt(b.reduce((sum, val) => sum + val * val, 0));
-        return magA && magB ? dot / (magA * magB) : 0;
-      }
-
-      // Improved query parsing
-      function parseQuery(query) {
-        const lowercaseQuery = query.toLowerCase();
-        const result = {
-          // searchText: query,
-          // dateFilter: null,
-          // fileTypeFilter: null,
-          // exactMatches: [],
-          searchText: query,
-          dateFilter: null,
-          fileTypeFilter: null,
-          exactMatches: [],
-          archivalFilters: {
-            rayonnage: null,
-            boite: null,
-            chemise: null,
-            doc: null,
-          },
-        };
-
-        // Extract archival references (rayonnage, boite, chemise, doc)
-        const rayonnageMatch = lowercaseQuery.match(/rayonnage\s*(\d+)/i);
-        if (rayonnageMatch) {
-          result.archivalFilters.rayonnage = parseInt(rayonnageMatch[1]);
-          result.searchText = result.searchText
-            .replace(rayonnageMatch[0], "")
-            .trim();
-        }
-
-        const boiteMatch = lowercaseQuery.match(/boite\s*(\d+)/i);
-        if (boiteMatch) {
-          result.archivalFilters.boite = parseInt(boiteMatch[1]);
-          result.searchText = result.searchText
-            .replace(boiteMatch[0], "")
-            .trim();
-        }
-
-        const chemiseMatch = lowercaseQuery.match(/chemise\s*(\d+)/i);
-        if (chemiseMatch) {
-          result.archivalFilters.chemise = parseInt(chemiseMatch[1]);
-          result.searchText = result.searchText
-            .replace(chemiseMatch[0], "")
-            .trim();
-        }
-
-        const docMatch = lowercaseQuery.match(/doc\s*(\d+)/i);
-        if (docMatch) {
-          result.archivalFilters.doc = parseInt(docMatch[1]);
-          result.searchText = result.searchText.replace(docMatch[0], "").trim();
-        }
-
-        // Also look for patterns like "rayonnage 5 boite 1" without the words
-        const numbers = query.match(/\b(\d+)\b/g);
-        if (numbers && numbers.length >= 2) {
-          // If we have multiple numbers and archival terms were mentioned, use them
-          if (
-            lowercaseQuery.includes("rayonnage") ||
-            lowercaseQuery.includes("boite") ||
-            lowercaseQuery.includes("chemise") ||
-            lowercaseQuery.includes("doc")
-          ) {
-            // The numbers will be captured by the regex patterns above
-          }
-        }
-
-        // Extract exact phrases (keep for exact matching)
-        const phraseMatches = query.match(/"([^"]+)"/g);
-        if (phraseMatches) {
-          result.exactMatches = phraseMatches.map((phrase) =>
-            phrase.replace(/"/g, "").toLowerCase()
-          );
-          result.searchText = result.searchText
-            .replace(/"([^"]+)"/g, "")
-            .trim();
-        }
-
-        // Extract date ranges (your existing code is good)
-        const monthPatterns = [
-          { pattern: /(\d+)\s*months?/i, multiplier: 1 },
-          { pattern: /(\d+)\s*years?/i, multiplier: 12 },
-        ];
-
-        for (const { pattern, multiplier } of monthPatterns) {
-          const match = lowercaseQuery.match(pattern);
-          if (match) {
-            const value = parseInt(match[1]);
-            const monthsAgo = value * multiplier;
-            const startDate = new Date();
-            startDate.setMonth(startDate.getMonth() - monthsAgo);
-            result.dateFilter = {
-              startDate: startDate.toISOString().split("T")[0],
-              endDate: new Date().toISOString().split("T")[0],
-            };
-            result.searchText = result.searchText.replace(pattern, "").trim();
-          }
-        }
-
-        // Extract specific dates
-        const dateMatch = lowercaseQuery.match(/(\d{4})-(\d{2})-(\d{2})/);
-        if (dateMatch) {
-          result.dateFilter = {
-            startDate: dateMatch[0],
-            endDate: dateMatch[0],
-          };
-          result.searchText = result.searchText
-            .replace(dateMatch[0], "")
-            .trim();
-        }
-
-        // Extract year
-        const yearMatch = lowercaseQuery.match(/year\s+(\d{4})|(\d{4})/);
-        if (yearMatch) {
-          const year = yearMatch[1] || yearMatch[2];
-          result.dateFilter = {
-            startDate: `${year}-01-01`,
-            endDate: `${year}-12-31`,
-          };
-          result.searchText = result.searchText
-            .replace(yearMatch[0], "")
-            .trim();
-        }
-
-        // Extract file types
-        const fileTypes = [
-          "pdf",
-          "doc",
-          "docx",
-          "xlsx",
-          "xls",
-          "txt",
-          "png",
-          "jpg",
-          "jpeg",
-          "ppt",
-          "pptx",
-        ];
-        for (const type of fileTypes) {
-          const regex = new RegExp(`\\b${type}\\b`, "i");
-          if (regex.test(lowercaseQuery)) {
-            result.fileTypeFilter = type;
-            result.searchText = result.searchText.replace(regex, "").trim();
-          }
-        }
-
-        // Clean up search text but preserve meaningful content
-        result.searchText = result.searchText.replace(/\s+/g, " ").trim();
-
-        return result;
-      }
-
-      // Improved Smart Search Endpoint
-
-      expressApp.post(
-        "/api/smart-search",
-        authenticateToken,
-        async (req, res) => {
-          try {
-            const { query } = req.body;
-
-            if (!query || query.trim() === "") {
-              return res.status(400).json({ error: "Query is required" });
+let embedder = null;
+let modelLoading = false;
+let modelReady = false;
+let loadError = null;
+
+// Improved text cleaning for French documents
+function cleanText(text) {
+  if (!text) return "";
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "") // Remove accents
+    .toLowerCase()
+    .replace(/[^\w\sàâäèéêëîïôöùûüÿç]/g, " ") // Keep French letters
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Load embedding model with error handling
+async function loadEmbeddingModel() {
+  if (modelReady) {
+    console.log("Model already loaded");
+    return;
+  }
+  
+  if (modelLoading) {
+    console.log("Model is currently loading, please wait...");
+    return;
+  }
+  
+  modelLoading = true;
+  loadError = null;
+  
+  try {
+    console.log("Starting to load embedding model...");
+    
+    // Try to import transformers - this works in Node.js environments
+    let pipeline;
+    try {
+      const transformers = await import("@xenova/transformers");
+      pipeline = transformers.pipeline;
+      console.log("Transformers imported successfully");
+    } catch (importError) {
+      console.error("Failed to import transformers:", importError);
+      throw new Error("@xenova/transformers package not available. Make sure it's installed: npm install @xenova/transformers");
+    }
+    
+    console.log("Creating pipeline...");
+    
+    // Try the multilingual model, fallback to English if it fails
+    try {
+      embedder = await pipeline(
+        "feature-extraction",
+        "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
+        {
+          quantized: true, // Use quantized version for faster loading
+          progress_callback: (progress) => {
+            if (progress.status === 'progress') {
+              console.log(`Loading model: ${progress.file} - ${Math.round(progress.progress)}%`);
             }
+          }
+        }
+      );
+      console.log("Multilingual model loaded successfully");
+    } catch (multilingualError) {
+      console.warn("Multilingual model failed, trying English model:", multilingualError);
+      embedder = await pipeline(
+        "feature-extraction",
+        "Xenova/all-MiniLM-L6-v2",
+        {
+          quantized: true,
+          progress_callback: (progress) => {
+            if (progress.status === 'progress') {
+              console.log(`Loading model: ${progress.file} - ${Math.round(progress.progress)}%`);
+            }
+          }
+        }
+      );
+      console.log("English model loaded successfully");
+    }
+    
+    modelReady = true;
+    modelLoading = false;
+    console.log("✓ Embedding model ready!");
+    
+  } catch (error) {
+    console.error("❌ Error loading embedding model:", error);
+    console.error("Error stack:", error.stack);
+    modelLoading = false;
+    modelReady = false;
+    loadError = error.message;
+    throw error;
+  }
+}
 
-            console.log("Smart search query:", query);
+// Get text embedding with timeout
+async function getEmbedding(text, timeoutMs = 30000) {
+  if (!modelReady) {
+    if (loadError) {
+      throw new Error(`Model failed to load: ${loadError}`);
+    }
+    await loadEmbeddingModel();
+  }
+  
+  // Add timeout to prevent hanging
+  const timeoutPromise = new Promise((_, reject) => 
+    setTimeout(() => reject(new Error('Embedding generation timed out')), timeoutMs)
+  );
+  
+  const embeddingPromise = (async () => {
+    const output = await embedder(text, {
+      pooling: "mean",
+      normalize: true,
+    });
+    return Array.from(output.data);
+  })();
+  
+  return Promise.race([embeddingPromise, timeoutPromise]);
+}
 
-            // Parse the query
-            const parsedQuery = parseQuery(query);
-            console.log("Parsed query:", parsedQuery);
+// Calculate cosine similarity
+function cosineSimilarity(a, b) {
+  if (a.length !== b.length) return 0;
+  const dot = a.reduce((sum, val, i) => sum + val * b[i], 0);
+  const magA = Math.sqrt(a.reduce((sum, val) => sum + val * val, 0));
+  const magB = Math.sqrt(b.reduce((sum, val) => sum + val * val, 0));
+  return magA && magB ? dot / (magA * magB) : 0;
+}
 
-            // Get all documents with their metadata
-            let documentsQuery = `
+// FIXED query parsing with better quotation handling
+function parseQuery(query) {
+  const result = {
+    searchText: query,
+    dateFilter: null,
+    fileTypeFilter: null,
+    exactMatches: [],
+    archivalFilters: {
+      rayonnage: null,
+      boite: null,
+      chemise: null,
+      doc: null,
+    },
+  };
+
+  // Extract exact phrases FIRST - this was the issue
+  const phraseMatches = query.match(/"([^"]+)"/g);
+  if (phraseMatches) {
+    result.exactMatches = phraseMatches.map((phrase) =>
+      phrase.replace(/"/g, "").toLowerCase()
+    );
+    // Remove the exact phrases from search text
+    result.searchText = result.searchText.replace(/"([^"]+)"/g, "").trim();
+  }
+
+  // Extract archival references
+  const rayonnageMatch = result.searchText.match(/rayonnage\s*(\d+)/i);
+  if (rayonnageMatch) {
+    result.archivalFilters.rayonnage = parseInt(rayonnageMatch[1]);
+    result.searchText = result.searchText.replace(new RegExp(rayonnageMatch[0], 'gi'), "").trim();
+  }
+
+  const boiteMatch = result.searchText.match(/boite\s*(\d+)/i);
+  if (boiteMatch) {
+    result.archivalFilters.boite = parseInt(boiteMatch[1]);
+    result.searchText = result.searchText.replace(new RegExp(boiteMatch[0], 'gi'), "").trim();
+  }
+
+  const chemiseMatch = result.searchText.match(/chemise\s*(\d+)/i);
+  if (chemiseMatch) {
+    result.archivalFilters.chemise = parseInt(chemiseMatch[1]);
+    result.searchText = result.searchText.replace(new RegExp(chemiseMatch[0], 'gi'), "").trim();
+  }
+
+  const docMatch = result.searchText.match(/(?:doc|document)\s*(\d+)/i);
+  if (docMatch) {
+    result.archivalFilters.doc = parseInt(docMatch[1]);
+    result.searchText = result.searchText.replace(new RegExp(docMatch[0], 'gi'), "").trim();
+  }
+
+  // Extract date ranges - FIXED "last year" parsing
+  const datePatterns = [
+    { pattern: /(\d+)\s*months?\s+ago/i, multiplier: 1 },
+    { pattern: /(\d+)\s*years?\s+ago/i, multiplier: 12 },
+    { pattern: /last\s+(\d+)\s+months?/i, multiplier: 1 },
+    { pattern: /last\s+(\d+)\s+years?/i, multiplier: 12 },
+    { pattern: /last\s+year/i, multiplier: 12 }, 
+    { pattern: /last\s+month/i, multiplier: 1 }, 
+  ];
+
+  for (const { pattern, multiplier } of datePatterns) {
+    const match = result.searchText.match(pattern);
+    if (match) {
+      const value = match[1] ? parseInt(match[1]) : 1; // Default to 1 if no number
+      const monthsAgo = value * multiplier;
+      const startDate = new Date();
+      startDate.setMonth(startDate.getMonth() - monthsAgo);
+      result.dateFilter = {
+        startDate: startDate.toISOString().split("T")[0],
+        endDate: new Date().toISOString().split("T")[0],
+      };
+      result.searchText = result.searchText.replace(pattern, "").trim();
+      break;
+    }
+  }
+
+  // Extract specific dates - only if not part of obvious text
+  if (!result.dateFilter) {
+    const dateMatch = result.searchText.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+    if (dateMatch) {
+      result.dateFilter = {
+        startDate: dateMatch[0],
+        endDate: dateMatch[0],
+      };
+      result.searchText = result.searchText.replace(dateMatch[0], "").trim();
+    }
+  }
+
+  // Extract year - only when clearly a year filter
+  if (!result.dateFilter) {
+    const yearMatch = result.searchText.match(/\b(year|annee|année)\s+(\d{4})\b|\b(\d{4})\s+(year|annee|année)\b|\b(\d{4})\b/i);
+    if (yearMatch) {
+      const year = yearMatch[2] || yearMatch[3] || yearMatch[5];
+      // Only use year filter if it's a reasonable year
+      if (year >= 1900 && year <= 2100) {
+        result.dateFilter = {
+          startDate: `${year}-01-01`,
+          endDate: `${year}-12-31`,
+        };
+        result.searchText = result.searchText.replace(yearMatch[0], "").trim();
+      }
+    }
+  }
+
+  // Extract file types
+  const fileTypes = ["pdf", "doc", "docx", "xlsx", "xls", "txt", "png", "jpg", "jpeg", "ppt", "pptx"];
+  for (const type of fileTypes) {
+    const regex = new RegExp(`\\b${type}\\b`, "i");
+    if (regex.test(result.searchText)) {
+      result.fileTypeFilter = type;
+      result.searchText = result.searchText.replace(regex, "").trim();
+    }
+  }
+
+  // Clean up search text
+  result.searchText = result.searchText.replace(/\s+/g, " ").trim();
+  
+  console.log("Fixed parsed query:", JSON.stringify(result, null, 2));
+  return result;
+}
+
+// Improved archival search function
+function searchByArchivalLocation(documents, archivalFilters) {
+  if (!archivalFilters.rayonnage && !archivalFilters.boite && !archivalFilters.chemise && !archivalFilters.doc) {
+    return documents;
+  }
+
+  return documents.filter(doc => {
+    const place = (doc.document_place || '').toLowerCase();
+    let matches = true;
+
+    if (archivalFilters.rayonnage !== null) {
+      //flexible matching for rayonnage
+      const rayonnagePatterns = [
+        `rayonnage\\s*${archivalFilters.rayonnage}\\b`,
+        `r\\s*${archivalFilters.rayonnage}\\b`,
+        `ray\\s*${archivalFilters.rayonnage}\\b`
+      ];
+      matches = matches && rayonnagePatterns.some(pattern => 
+        new RegExp(pattern, 'i').test(place)
+      );
+    }
+
+    if (archivalFilters.boite !== null && matches) {
+      //flexible matching for boite
+      const boitePatterns = [
+        `boite\\s*${archivalFilters.boite}\\b`,
+        `b\\s*${archivalFilters.boite}\\b`,
+        `boîte\\s*${archivalFilters.boite}\\b`
+      ];
+      matches = matches && boitePatterns.some(pattern => 
+        new RegExp(pattern, 'i').test(place)
+      );
+    }
+
+    if (archivalFilters.chemise !== null && matches) {
+      //flexible matching for chemise
+      const chemisePatterns = [
+        `chemise\\s*${archivalFilters.chemise}\\b`,
+        `ch\\s*${archivalFilters.chemise}\\b`
+      ];
+      matches = matches && chemisePatterns.some(pattern => 
+        new RegExp(pattern, 'i').test(place)
+      );
+    }
+
+    if (archivalFilters.doc !== null && matches) {
+      //flexible matching for doc
+      const docPatterns = [
+        `doc\\s*${archivalFilters.doc}\\b`,
+        `document\\s*${archivalFilters.doc}\\b`,
+        `\\b${archivalFilters.doc}\\b`
+      ];
+      matches = matches && docPatterns.some(pattern => 
+        new RegExp(pattern, 'i').test(place)
+      );
+    }
+
+    return matches;
+  });
+}
+
+//scoring function - prevents scores over 100%
+function performKeywordSearch(documents, parsedQuery) {
+  const results = [];
+  
+  // If we have archival filters but no search text, return all matching documents
+  if ((!parsedQuery.searchText || parsedQuery.searchText.length < 2) && 
+      Object.values(parsedQuery.archivalFilters).some(val => val !== null)) {
+    const archivalResults = searchByArchivalLocation(documents, parsedQuery.archivalFilters);
+    return archivalResults.map(doc => ({
+      ...doc,
+      score: 1.0, // Fixed: always 1.0 for perfect matches
+      type: "document",
+      matchType: "archival"
+    }));
+  }
+
+  const cleanQuery = cleanText(parsedQuery.searchText);
+  const queryTerms = cleanQuery.split(/\s+/).filter((term) => term.length > 0);
+
+  // Special handling for number searches
+  const numberTerms = queryTerms.filter(term => /^\d+$/.test(term));
+  const textTerms = queryTerms.filter(term => !/^\d+$/.test(term));
+
+  for (const doc of documents) {
+    const docFields = {
+      name: doc.document_name || "",
+      place: doc.document_place || "",
+      description: doc.dDescription || "",
+      chemise: doc.chemise_name || "",
+      bureau: doc.bureau_name || "",
+      service: doc.service_name || "",
+    };
+
+    const cleanDocFields = {};
+    Object.keys(docFields).forEach((key) => {
+      cleanDocFields[key] = cleanText(docFields[key]);
+    });
+
+    let keywordScore = 0;
+    let matchedTerms = 0;
+
+    const fieldWeights = {
+      name: 0.3,    // Reduced weights to prevent overflow
+      description: 0.2,
+      place: 0.15,
+      chemise: 0.12,
+      bureau: 0.12,
+      service: 0.11,
+    };
+
+    // Score text terms 
+    for (const term of textTerms) {
+      let termScore = 0;
+      let termFound = false;
+
+      for (const [field, text] of Object.entries(cleanDocFields)) {
+        if (text.includes(term)) {
+          termFound = true;
+          termScore += fieldWeights[field] || 0.1;
+        }
+      }
+
+      if (termFound) {
+        matchedTerms++;
+        keywordScore += termScore;
+      }
+    }
+
+    // Score number terms - numbers can appear anywhere
+    for (const numberTerm of numberTerms) {
+      let numberScore = 0;
+      let numberFound = false;
+
+      for (const [field, text] of Object.entries(docFields)) {
+        if (text.includes(numberTerm)) {
+          numberFound = true;
+          numberScore += fieldWeights[field] || 0.1;
+        }
+      }
+
+      if (numberFound) {
+        matchedTerms++;
+        keywordScore += numberScore;
+      }
+    }
+
+    // EXACT PHRASE MATCHING 
+    let exactMatchBoost = 0;
+    for (const exactPhrase of parsedQuery.exactMatches) {
+      const cleanExact = cleanText(exactPhrase);
+      let phraseFound = false;
+      
+      for (const [field, text] of Object.entries(cleanDocFields)) {
+        if (text.includes(cleanExact)) {
+          phraseFound = true;
+          exactMatchBoost += fieldWeights[field] * 2; // Double weight for exact phrases
+        }
+      }
+      
+      if (phraseFound) {
+        console.log(`Exact phrase "${exactPhrase}" found in document: ${doc.document_name}`);
+      }
+    }
+
+    // Calculate final score 
+    let finalScore = 0;
+    const totalTerms = queryTerms.length + parsedQuery.exactMatches.length;
+    
+    if (totalTerms > 0) {
+      // Base score from keyword matching (capped at 1.0)
+      const baseScore = Math.min(keywordScore + exactMatchBoost, 1.0);
+      
+      // Penalty for missing terms
+      const coverage = matchedTerms / totalTerms;
+      
+      finalScore = baseScore * coverage;
+    } else {
+      // No search terms, only archival filters
+      finalScore = 1.0;
+    }
+
+    // Apply archival filters
+    let archivalMatch = true;
+    if (Object.values(parsedQuery.archivalFilters).some(val => val !== null)) {
+      const archivalDocs = searchByArchivalLocation([doc], parsedQuery.archivalFilters);
+      archivalMatch = archivalDocs.length > 0;
+    }
+
+    if (archivalMatch && (totalTerms === 0 || finalScore > 0.01)) {
+      results.push({
+        ...doc,
+        score: Math.min(finalScore, 1.0), // Ensure score never exceeds 1.0 (100%)
+        type: "document",
+        matchType: totalTerms === 0 ? "archival" : "keyword",
+        debug: {
+          keywordScore,
+          exactMatchBoost,
+          matchedTerms,
+          totalTerms,
+          coverage: totalTerms > 0 ? (matchedTerms / totalTerms) : 1
+        }
+      });
+    }
+  }
+
+  results.sort((a, b) => b.score - a.score);
+  return results.filter((r) => r.score > 0.05); // Increased minimum threshold
+}
+
+// Semantic search with embeddings (optional fallback)
+async function performSemanticSearch(documents, parsedQuery, queryEmbedding) {
+  const results = [];
+  const cleanQuery = cleanText(parsedQuery.searchText);
+  const queryTerms = cleanQuery.split(/\s+/).filter((term) => term.length > 2);
+
+  for (const doc of documents) {
+    const docFields = {
+      name: doc.document_name || "",
+      place: doc.document_place || "",
+      description: doc.dDescription || "",
+      chemise: doc.chemise_name || "",
+      bureau: doc.bureau_name || "",
+      service: doc.service_name || "",
+    };
+
+    const cleanDocFields = {};
+    Object.keys(docFields).forEach((key) => {
+      cleanDocFields[key] = cleanText(docFields[key]);
+    });
+
+    const semanticText = [
+      docFields.name,
+      docFields.name,
+      docFields.description,
+      docFields.place,
+      docFields.chemise,
+      docFields.bureau,
+      docFields.service,
+    ].join(" ");
+
+    let semanticScore = 0;
+    try {
+      const docEmbedding = await getEmbedding(semanticText);
+      semanticScore = cosineSimilarity(queryEmbedding, docEmbedding);
+    } catch (error) {
+      console.error("Error getting document embedding:", error);
+    }
+
+    // Calculate keyword score using the fixed function
+    const keywordResult = performKeywordSearch([doc], parsedQuery);
+    const keywordScore = keywordResult.length > 0 ? keywordResult[0].score : 0;
+
+    // Exact match boost
+    let exactMatchBoost = 0;
+    for (const exactPhrase of parsedQuery.exactMatches) {
+      const cleanExact = cleanText(exactPhrase);
+      for (const fieldText of Object.values(cleanDocFields)) {
+        if (fieldText.includes(cleanExact)) {
+          exactMatchBoost += 0.3;
+          break;
+        }
+      }
+    }
+
+    const finalScore = Math.max(0, Math.min(semanticScore * 0.6 + keywordScore * 0.4 + exactMatchBoost, 1));
+
+    results.push({
+      ...doc,
+      score: finalScore,
+      type: "document",
+      debug: {
+        semantic: semanticScore,
+        keyword: keywordScore,
+        exactBoost: exactMatchBoost,
+      },
+    });
+  }
+
+  results.sort((a, b) => b.score - a.score);
+  return results.filter((r) => r.score > 0.15);
+}
+
+// main search endpoint
+expressApp.post("/api/smart-search", authenticateToken, async (req, res) => {
+  try {
+    const { query } = req.body;
+
+    if (!query || query.trim() === "") {
+      return res.status(400).json({ error: "Query is required" });
+    }
+
+    console.log("Smart search query:", query);
+
+    // Parse the query with improved parser
+    const parsedQuery = parseQuery(query);
+
+    // Build SQL query
+    let documentsQuery = `
       SELECT 
         d.id_document,
         d.document_name,
@@ -2289,206 +2255,110 @@ function startIntegratedServer() {
       WHERE 1=1
     `;
 
-            const params = [];
+    const params = [];
 
-            // Apply date filter
-            if (parsedQuery.dateFilter) {
-              documentsQuery += ` AND d.dCreatedDate BETWEEN ? AND ?`;
-              params.push(
-                parsedQuery.dateFilter.startDate,
-                parsedQuery.dateFilter.endDate
-              );
-            }
+    // Apply date filter in SQL 
+    if (parsedQuery.dateFilter) {
+      console.log("Applying date filter:", parsedQuery.dateFilter);
+      documentsQuery += ` AND DATE(d.dCreatedDate) BETWEEN DATE(?) AND DATE(?)`;
+      params.push(parsedQuery.dateFilter.startDate, parsedQuery.dateFilter.endDate);
+    }
 
-            // Apply file type filter
-            if (parsedQuery.fileTypeFilter) {
-              documentsQuery += ` AND d.document_type = ?`;
-              params.push(parsedQuery.fileTypeFilter);
-            }
+    // Apply file type filter
+    if (parsedQuery.fileTypeFilter) {
+      documentsQuery += ` AND d.document_type = ?`;
+      params.push(parsedQuery.fileTypeFilter);
+    }
 
-            const documents = db.prepare(documentsQuery).all(...params);
+    console.log("Executing SQL query with params:", params);
+    const documents = db.prepare(documentsQuery).all(...params);
+    console.log(`Found ${documents.length} documents after basic filtering`);
 
-            if (documents.length === 0) {
-              return res.json([]);
-            }
+    if (documents.length === 0) {
+      return res.json([]);
+    }
 
-            // If search text is empty after parsing, return filtered results
-            if (!parsedQuery.searchText || parsedQuery.searchText.length < 2) {
-              return res.json(
-                documents.map((doc) => ({
-                  ...doc,
-                  score: 1.0,
-                  type: "document",
-                }))
-              );
-            }
-
-            // Get query embedding
-            const queryEmbedding = await getEmbedding(parsedQuery.searchText);
-
-            // Calculate similarity for each document
-            const results = [];
-            const cleanQuery = cleanText(parsedQuery.searchText);
-            const queryTerms = cleanQuery
-              .split(/\s+/)
-              .filter((term) => term.length > 2);
-
-            for (const doc of documents) {
-              // Create comprehensive document text with field weighting
-              const docFields = {
-                name: doc.document_name || "",
-                place: doc.document_place || "",
-                description: doc.dDescription || "",
-                chemise: doc.chemise_name || "",
-                bureau: doc.bureau_name || "",
-                service: doc.service_name || "",
-                date: doc.dCreatedDate || "",
-              };
-
-              // Clean all fields for text matching
-              const cleanDocFields = {};
-              Object.keys(docFields).forEach((key) => {
-                cleanDocFields[key] = cleanText(docFields[key]);
-              });
-
-              // Combine fields for semantic search (weighted by importance)
-              const semanticText = [
-                docFields.name, // Highest weight
-                docFields.name, // Duplicate for emphasis
-                docFields.description,
-                docFields.place,
-                docFields.chemise,
-                docFields.bureau,
-                docFields.service,
-              ].join(" ");
-
-              // Calculate embedding similarity
-              const docEmbedding = await getEmbedding(semanticText);
-              const semanticScore = cosineSimilarity(
-                queryEmbedding,
-                docEmbedding
-              );
-
-              // Calculate keyword match score with field weighting
-              let keywordScore = 0;
-              let keywordMatches = 0;
-              let totalPossible = 0;
-
-              if (queryTerms.length > 0) {
-                // Field weights for keyword matching
-                const fieldWeights = {
-                  name: 3.0,
-                  description: 2.0,
-                  place: 1.5,
-                  chemise: 1.2,
-                  bureau: 1.0,
-                  service: 1.0,
-                };
-
-                for (const term of queryTerms) {
-                  let termScore = 0;
-                  let termMatches = 0;
-
-                  for (const [field, text] of Object.entries(cleanDocFields)) {
-                    if (text.includes(term)) {
-                      termMatches++;
-                      termScore += fieldWeights[field] || 1.0;
-                    }
-                  }
-
-                  if (termMatches > 0) {
-                    keywordMatches++;
-                    keywordScore += termScore / termMatches; // Average across fields
-                  }
-                  totalPossible++;
-                }
-
-                if (totalPossible > 0) {
-                  keywordScore =
-                    (keywordScore / totalPossible) *
-                    (keywordMatches / queryTerms.length);
-                }
-              }
-
-              // Exact match boosting
-              let exactMatchBoost = 0;
-              for (const exactPhrase of parsedQuery.exactMatches) {
-                const cleanExact = cleanText(exactPhrase);
-                for (const fieldText of Object.values(cleanDocFields)) {
-                  if (fieldText.includes(cleanExact)) {
-                    exactMatchBoost += 0.3;
-                    break;
-                  }
-                }
-              }
-
-              // Combine scores with improved weighting
-              let finalScore =
-                semanticScore * 0.6 + keywordScore * 0.4 + exactMatchBoost;
-
-              // Ensure score is between 0 and 1
-              finalScore = Math.max(0, Math.min(finalScore, 1));
-
-              results.push({
-                ...doc,
-                score: finalScore,
-                type: "document",
-                debug: {
-                  // Remove in production
-                  semantic: semanticScore,
-                  keyword: keywordScore,
-                  exactBoost: exactMatchBoost,
-                },
-              });
-            }
-
-            // Sort by score and return results
-            results.sort((a, b) => b.score - a.score);
-
-            // Lower threshold for semantic search
-            const filteredResults = results.filter((r) => r.score > 0.15);
-
-            console.log(
-              `Found ${filteredResults.length} results with score > 0.15`
-            );
-            console.log(
-              "Top results:",
-              filteredResults.slice(0, 3).map((r) => ({
-                name: r.document_name,
-                score: r.score,
-                debug: r.debug,
-              }))
-            );
-
-            res.json(filteredResults);
-          } catch (error) {
-            console.error("Error in smart search:", error);
-            res.status(500).json({
-              error: "Smart search failed",
-              details: error.message,
-            });
-          }
-        }
+    // If search text is empty, return filtered results
+    if (!parsedQuery.searchText || parsedQuery.searchText.length < 2) {
+      const archivalResults = searchByArchivalLocation(documents, parsedQuery.archivalFilters);
+      return res.json(
+        archivalResults.map((doc) => ({
+          ...doc,
+          score: 1.0,
+          type: "document",
+          matchType: "archival"
+        }))
       );
+    }
 
-      //  Check if model is ready
-      expressApp.get(
-        "/api/smart-search/status",
-        authenticateToken,
-        (req, res) => {
-          res.json({
-            ready: modelReady,
-            loading: modelLoading,
-          });
-        }
-      );
+    // Check if model is ready, if not, fall back to keyword search
+    if (!modelReady && !modelLoading) {
+      console.log("Model not ready, using keyword-only search");
+      const results = performKeywordSearch(documents, parsedQuery);
+      return res.json(results);
+    }
 
-      // Initialize model on server start
-      loadEmbeddingModel().catch((err) => {
-        console.error("Failed to load model on startup:", err);
-      });
+    // Wait for model if it's loading (with timeout)
+    if (modelLoading) {
+      const maxWait = 60000; // 60 seconds
+      const startTime = Date.now();
+      while (modelLoading && Date.now() - startTime < maxWait) {
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+      
+      if (!modelReady) {
+        console.log("Model loading timeout, falling back to keyword search");
+        const results = performKeywordSearch(documents, parsedQuery);
+        return res.json(results);
+      }
+    }
 
-      // ============ IMPROVED SMART SEARCH END ============
+    // Get query embedding
+    let queryEmbedding;
+    try {
+      queryEmbedding = await getEmbedding(parsedQuery.searchText);
+    } catch (embError) {
+      console.error("Error getting query embedding:", embError);
+      const results = performKeywordSearch(documents, parsedQuery);
+      return res.json(results);
+    }
+
+    // Calculate similarity for each document
+    const results = await performSemanticSearch(documents, parsedQuery, queryEmbedding);
+    
+    console.log(`Returning ${results.length} results with scores:`);
+    results.forEach(result => {
+      console.log(`- ${result.document_name}: ${(result.score * 100).toFixed(1)}%`);
+    });
+    
+    res.json(results);
+    
+  } catch (error) {
+    console.error("Error in smart search:", error);
+    res.status(500).json({
+      error: "Smart search failed",
+      details: error.message,
+    });
+  }
+});
+
+// Check if model is ready
+expressApp.get("/api/smart-search/status", authenticateToken, (req, res) => {
+  res.json({
+    ready: modelReady,
+    loading: modelLoading,
+    error: loadError,
+  });
+});
+
+// Initialize model on server start
+console.log("Attempting to load embedding model on startup...");
+loadEmbeddingModel().catch((err) => {
+  console.error("Failed to load model on startup:", err);
+  console.log("Server will continue running with keyword-only search");
+});
+
+// ============ SMART SEARCH END ============
 
       // Test endpoint
       expressApp.get("/api/test", (req, res) => {

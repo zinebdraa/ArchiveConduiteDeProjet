@@ -3,7 +3,7 @@ import sqlite3 from "sqlite3";
 import { pipeline } from "@xenova/transformers";
 
 const router = express.Router();
-const db = new sqlite3.Database("archive.db"); // adjust your path if needed
+const db = new sqlite3.Database("archive.db"); 
 
 let embedder;
 

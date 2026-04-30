@@ -132,11 +132,6 @@ router.put("/:id", authenticateToken, (req, res) => {
       values.push(cCreatedDate);
     }
 
-    // if (bureau_id) {
-    //   updates.push("bureau_id = ?");
-    //   values.push(bureau_id);
-    // }
-
     values.push(id);
 
     const updateQuery = `UPDATE chemises SET ${updates.join(", ")} WHERE id_chemise = ?`;

@@ -96,7 +96,7 @@ process.on("SIGINT", () => {
 // Start server
 const PORT = process.env.PORT || 3001;
 const server = app.listen(PORT, () => {
-  console.log(`🚀 Archive Server running on http://localhost:${PORT}`);
-  console.log(`📁 Uploads directory: ${uploadsDir}`);
-  console.log(`🌍 Environment: ${process.env.NODE_ENV || "development"}`);
+  console.log(` Archive Server running on http://localhost:${PORT}`);
+  console.log(` Uploads directory: ${uploadsDir}`);
+  console.log(` Environment: ${process.env.NODE_ENV || "development"}`);
 });

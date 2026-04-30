@@ -25,11 +25,6 @@ function App() {
 
   return (
     <>
-      {/* <div className="bg-black bold text-red-500 ">
-        <h1>Electron + React + Vite</h1>
-        <p>IPC test: {pong}</p>
-      </div> */}
-
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/services" element={<Service />} />

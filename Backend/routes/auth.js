@@ -167,23 +167,6 @@ router.put("/profile", authenticateToken, (req, res) => {
   }
 });
 
-// // Logout route
-// router.post("/logout", authenticateToken, (req, res) => {
-//   try {
-//     // Since JWT tokens are stateless, we can't invalidate them server-side
-//     // The client should remove the token from storage
-//     // In a more complex system, you might maintain a blacklist of tokens
-    
-//     res.json({
-//       message: "Logout successful. Please remove the token from client storage."
-//     });
-
-//   } catch (error) {
-//     console.error("Logout error:", error);
-//     res.status(500).json({ error: "Server error during logout" });
-//   }
-// });
-
 // Middleware to authenticate JWT token
 function authenticateToken(req, res, next) {
   const authHeader = req.headers['authorization'];

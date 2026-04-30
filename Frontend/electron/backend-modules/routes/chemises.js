@@ -1,8 +1,6 @@
 const express = require("express");
 const db = require("../db");
 const { authenticateToken } = require("./auth");
-const path = require("path");
-const fs = require("fs");
 const archiver = require("archiver");
 
 const router = express.Router();
@@ -131,11 +129,6 @@ router.put("/:id", authenticateToken, (req, res) => {
       updates.push("cCreatedDate = ?");
       values.push(cCreatedDate);
     }
-
-    // if (bureau_id) {
-    //   updates.push("bureau_id = ?");
-    //   values.push(bureau_id);
-    // }
 
     values.push(id);
 

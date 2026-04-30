@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import axios from "axios";
 import api from "../api/apiClient";
 import NavBare from "../components/NavBare";
 import SideBar from "../components/SideBar";
